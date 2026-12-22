@@ -1,0 +1,169 @@
+:root {
+  --ink: #fff; --ink-2: rgba(255, 255, 255, 0.86); --glass: rgba(255, 255, 255, 0.62); --card: rgba(18, 12, 26, 0.58);
+  --display-font: -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif;
+}
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+[hidden] { display: none !important; }
+#stage.ready { opacity: 1; }
+
+/* Not 0: the TV holds a page that has drawn nothing for up to 4 s before showing it (measured 2026-12-22). */
+#stage {
+  opacity: 0.003; transition: opacity 0.35s ease;
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+  font-family: var(--display-font); color: var(--ink);
+}
+#sky, #pixel, #koi, #photo, #front, .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#sky, #pixel { image-rendering: pixelated; }
+.layer { will-change: opacity; }
+#front canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#front { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none; }
+
+#home { position: absolute; inset: 0; }
+
+/* The lock-screen clock: centred, large, translucent; the land layer (#front) is drawn over its lower part. */
+.time { position: absolute; left: 0; right: 0; top: 64px; text-align: center; pointer-events: none; will-change: transform, opacity; }
+/* Over a bright sky the glass clock needs a soft shadow under it to stay readable, like the lock screen's. */
+.time.bright .clock { color: #fff; text-shadow: 0 4px 36px rgba(20, 10, 30, 0.55), 0 1px 3px rgba(20, 10, 30, 0.35); }
+.time.bright .meta { color: #fff; text-shadow: 0 2px 16px rgba(40, 20, 50, 0.6); }
+.meta { font-size: 38px; font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.25); }
+.clock {
+  margin-top: 4px; will-change: opacity; font-size: 300px; font-weight: 600; line-height: 0.92; letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums; color: var(--glass); text-shadow: 0 0 60px rgba(255, 255, 255, 0.16);
+}
+
+.row { position: absolute; left: 0; right: 0; bottom: 84px; display: flex; gap: 28px; justify-content: center; align-items: center; }
+.tile {
+  position: relative; width: var(--tile-w, 232px); height: calc(var(--tile-w, 232px) * 146 / 232); border: 0; border-radius: calc(var(--tile-w, 232px) * 0.13); padding: 0; overflow: hidden; cursor: pointer; outline: none;
+  display: flex; align-items: center; justify-content: center; font: 600 32px var(--display-font); color: #fff; background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); transition: transform 0.42s cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+.tile img { height: 100%; width: auto; display: block; }
+/* Wide wordmarks sit inside the tile instead of filling its height. */
+.tile.logo img { height: auto; width: 74%; max-height: 62%; object-fit: contain; }
+/* Glass: a light edge along the top and a thin rim, faded in (opacity only) when the tile has focus. */
+.tile::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s ease;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 34%, rgba(255, 255, 255, 0) 60%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.38), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+.tile.focus { transform: translateY(-10px) scale(1.1); }
+.tile.focus::after { opacity: 1; }
+.tile.more {
+  width: 112px; height: 112px; border-radius: 50%; margin-left: 12px; font-size: 40px; letter-spacing: 0.08em;
+  background: rgba(40, 40, 50, 0.42);
+}
+/* The light around the focused tile (aura.js draws it) sits behind the tiles; app.js moves it with transform only. */
+.aura { position: absolute; left: 0; top: 0; width: 640px; height: 270px; margin: -135px 0 0 -320px; pointer-events: none; will-change: transform; transition: opacity 0.3s ease; }
+
+/* Control centre: one bar grows out of the ••• button, and the room behind it previews the chosen button: a warm, dark
+   cinema with its black bars, a moonlit night, or a quiet dimmed home. Everything moves by transform and opacity. */
+#home .row, #home .time { transition: opacity 0.3s ease; }
+#home.cc-open .row, #home.cc-open .time { opacity: 0.35; }
+.cc { position: absolute; inset: 0; pointer-events: none; }
+/* Closed, it stays drawn at opacity 0: with display: none the TV threw the drawing away and repainted it on every opening,
+   about 50 ms between the key press and the first frame. app.js marks it inert while closed. */
+.cc[hidden] { display: block !important; opacity: 0; }
+.cc-bar {
+  position: absolute; left: 600px; top: 560px; width: 720px; height: 170px; border-radius: 85px; will-change: transform; pointer-events: auto;
+  background: oklch(0.2 0.012 295 / 0.96); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.1);
+}
+.cc.opening .cc-bar { animation: cc-grow 0.52s cubic-bezier(0.2, 1.15, 0.3, 1); }
+.cc.closing .cc-bar { animation: cc-shrink 0.22s cubic-bezier(0.5, 0, 0.8, 0.4) forwards; }
+@keyframes cc-grow { from { opacity: 0; transform: translate(780px, 300px) scale(0.16, 0.5); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes cc-shrink { to { opacity: 0; transform: translate(780px, 300px) scale(0.16, 0.5); } }
+.cc-thumb { position: absolute; left: 15px; top: 15px; width: 230px; height: 140px; border-radius: 70px; background: #f3efe8; will-change: transform; }
+.cc-btn {
+  position: absolute; top: 15px; width: 230px; height: 140px; padding: 0; border: 0; outline: none; background: none; cursor: pointer;
+  display: grid; place-items: center; color: #f4f2ee; transition: color 0.25s ease;
+}
+.cc-btn:nth-of-type(1) { left: 15px; } .cc-btn:nth-of-type(2) { left: 245px; } .cc-btn:nth-of-type(3) { left: 475px; }
+.cc-btn.focus { color: #17151b; }
+.cc-btn svg { width: 84px; height: 84px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: transform 0.35s cubic-bezier(0.25, 1.8, 0.45, 1); }
+.cc-btn svg * { transform-box: fill-box; }
+.cc-btn.press svg { transform: scale(0.82); transition-duration: 0.08s; }
+/* The icons act out what they do. */
+.clap { transform-origin: 0 100%; transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.focus .clap { transform: rotate(-16deg); } .film-on .clap { transform: none; }
+.moon { transform-origin: 50% 50%; transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.focus .moon { transform: rotate(-18deg) scale(1.06); }
+.star { opacity: 0; transform: scale(0.2); transform-origin: 50% 50%; transition: transform 0.4s 0.08s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.3s 0.08s; }
+.focus .star { opacity: 1; transform: none; }
+.gear { transform-origin: 50% 50%; transition: transform 0.8s cubic-bezier(0.3, 1.35, 0.5, 1); }
+.focus .gear { transform: rotate(60deg); }
+.room { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease; will-change: opacity; }
+.room.show { opacity: 1; }
+.r-film { background: radial-gradient(1300px 800px at 50% 40%, rgba(120, 50, 10, 0.12), rgba(20, 8, 2, 0.74)); }
+.r-moon { background: radial-gradient(900px 700px at 78% 4%, rgba(150, 175, 255, 0.28), transparent 70%), rgba(4, 6, 18, 0.76); }
+.r-gear { background: rgba(10, 10, 14, 0.46); }
+.lbx { position: absolute; left: 0; width: 1920px; height: 150px; background: #000; transition: transform 0.8s cubic-bezier(0.3, 0.9, 0.25, 1); will-change: transform; }
+.lbx.top { top: 0; transform: translateY(-150px); } .lbx.bottom { bottom: 0; transform: translateY(150px); }
+.film-hint .lbx.top { transform: translateY(-104px); } .film-hint .lbx.bottom { transform: translateY(104px); }
+.film-on .lbx.top, .film-on .lbx.bottom { transform: none; }
+.cc-say { position: absolute; left: 360px; width: 1200px; top: 752px; text-align: center; font-size: 36px; font-weight: 600; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7); }
+.cc-credit { position: absolute; left: 360px; width: 1200px; top: 812px; text-align: center; font-size: 20px; color: oklch(1 0 0 / 0.5); }
+.cc.opening .cc-say, .cc.opening .cc-credit { animation: cc-fade 0.4s 0.18s ease backwards; }
+.cc.closing .cc-say, .cc.closing .cc-credit { opacity: 0; transition: opacity 0.15s ease; }
+@keyframes cc-fade { from { opacity: 0; } }
+
+/* The app-open cover: grows from the pressed tile to the full screen, then fades when Family Home returns. */
+.opener {
+  position: absolute; z-index: 5; border-radius: 30px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  transition: left 0.42s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.42s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.42s cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 0.42s cubic-bezier(0.3, 0.7, 0.2, 1), border-radius 0.42s ease, opacity 0.6s ease;
+}
+.opener img { height: 146px; transition: transform 0.42s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.opener.full { left: 0 !important; top: 0 !important; width: 1920px !important; height: 1080px !important; border-radius: 0; }
+.opener.full img { transform: scale(2.2); }
+.opener.gone { opacity: 0; }
+
+.toast {
+  position: absolute; left: 50%; top: 40px; transform: translateX(-50%); background: var(--card); color: #fff;
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); font-size: 30px; padding: 18px 32px; border-radius: 24px;
+}
+
+.wifi-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.wifi-inner {
+  display: flex; gap: 64px; align-items: center; color: #fff; padding: 64px 72px; border-radius: 48px; transform-origin: 50% 50%;
+  /* Solid glass, no backdrop blur: the island scales as it opens, and a blur behind a moving layer re-renders every frame on the TV. */
+  background: linear-gradient(180deg, rgba(52, 46, 62, 0.97), rgba(30, 26, 38, 0.97)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 40px 120px rgba(0, 0, 0, 0.5);
+}
+.wifi-inner > * { will-change: opacity; }
+#wifi-qr { width: 520px; height: 520px; border-radius: 32px; }
+.label { margin: 0; font-size: 28px; color: var(--ink-2); }
+.name { margin: 8px 0 40px; font-size: 56px; font-weight: 600; }
+.pass { margin: 8px 0 48px; font-size: 64px; font-weight: 600; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.hint { margin: 0; font-size: 24px; color: var(--ink-2); }
+
+.debug {
+  position: absolute; right: 16px; top: 16px; padding: 6px 10px; border-radius: 8px;
+  font: 20px ui-monospace, Menlo, monospace; color: #9a9aa6; background: rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile::after, .aura { transition: none; }
+  .cc.opening .cc-bar, .cc.closing .cc-bar { animation: none; }
+  .cc-btn, .cc-btn svg, .cc-btn svg *, .room, .lbx { transition: none; }
+  #home { transition: opacity 0.2s ease; }
+}
+
+/* Tiles that show a name in words (the TV inputs): dark glass so the white words read on any photo. */
+.tile.word { background: rgba(20, 16, 28, 0.6); font-size: 34px; }
+
+/* Top right: a quiet AirPlay note and the Wi-Fi button, always in reach. */
+.corner { position: absolute; top: 40px; right: 56px; display: flex; gap: 14px; align-items: center; }
+.chip {
+  display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; outline: none;
+  background: rgba(20, 16, 28, 0.32); color: var(--ink-2); font: 600 26px var(--display-font); cursor: pointer;
+  transition: transform 0.42s cubic-bezier(0.25, 1.5, 0.45, 1), background-color 0.25s ease, color 0.25s ease;
+}
+.chip svg { width: 32px; height: 32px; }
+/* Fitts: the pointer target is wider than the 64 px drawing, so a wobbly gyro pointer still lands on it. */
+.chip { position: relative; }
+.chip::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; }
+.airplay { cursor: default; }
+.wifi-chip.focus { background: rgba(255, 255, 255, 0.94); color: #15121c; transform: scale(1.1); }
+
+/* The dark the koi swim in: a layer of its own, so it fades by opacity alone. */
+#dark { position: absolute; inset: 0; background: #000; pointer-events: none; }
+/* The clock while it travels to the koi and back; it lies over the dark and under the fish. */
+.traveller { position: absolute; margin: 0; text-align: center; white-space: nowrap; transform-origin: 50% 50%; pointer-events: none; will-change: transform, opacity; }

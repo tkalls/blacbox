@@ -1,0 +1,19 @@
+{
+  "name": "blacbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "tv": "bin/tv.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "tv:build": "node home/prepare-assets.mjs && node home/build-app.mjs && ares-package dist/familyhome dist/familyhome-service -o dist",
+    "tv:install": "npm run tv:build && ares-install dist/com.blacbox.familyhome_0.1.0_all.ipk && node --no-warnings bin/tv-free.mjs && ares-launch com.blacbox.familyhome",
+    "demo": "node home/prepare-assets.mjs && node home/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "A calm home screen for an LG webOS TV"
+}

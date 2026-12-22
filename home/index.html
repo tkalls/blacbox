@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="pixel" aria-hidden="true" hidden></canvas>
+  <div id="photo" aria-hidden="true" hidden></div>
+  <main id="home">
+    <header class="time">
+      <div id="meta" class="meta"></div>
+      <div id="clock" class="clock">--:--</div>
+    </header>
+    <div id="front" aria-hidden="true" hidden></div>
+    <div class="corner">
+      <div class="chip airplay" aria-label="AirPlay ready" title="AirPlay ready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M12 14l5 6H7z" fill="currentColor" stroke="none"/></svg></div>
+      <button id="wifi-chip" class="chip wifi-chip" aria-label="Show the Wi-Fi code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.3a9.5 9.5 0 0 1 13 0"/><path d="M8.7 15.6a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <nav id="row" class="row" aria-label="Apps"></nav>
+    <section id="cc" class="cc" aria-label="Control centre" hidden inert></section>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <section id="wifi" class="wifi-card" role="dialog" aria-label="Wi-Fi" hidden>
+    <div class="wifi-inner">
+      <img id="wifi-qr" alt="QR code to join the Wi-Fi">
+      <div class="wifi-text">
+        <p id="wifi-scan-label" class="label">Scan to join</p>
+        <p id="wifi-name" class="name"></p>
+        <p id="wifi-pass-label" class="label">Password</p>
+        <p id="wifi-pass" class="pass"></p>
+        <p class="hint">Press OK or Back to close</p>
+      </div>
+    </div>
+  </section>
+  <div id="dark" aria-hidden="true" hidden></div>
+  <canvas id="koi" aria-hidden="true" hidden></canvas>
+  <div id="debug" class="debug" hidden></div>
+</div>
+<script>performance.mark('body-parsed')</script>
+<script src="settings.js"></script>
+<script src="sky-core.js"></script>
+<script src="sun.js"></script>
+<script src="palette.js"></script>
+<script src="focus.js"></script>
+<script src="koi-core.js"></script>
+<script src="pond.js"></script>
+<script src="aura.js"></script>
+<script src="fall.js"></script>
+<script src="horizon.js"></script>
+<script src="weather.js"></script>
+<script src="pixelgl.js"></script>
+<script src="sets.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

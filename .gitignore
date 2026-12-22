@@ -1,0 +1,19 @@
+.DS_Store
+node_modules/
+.env*
+!.env.example
+dist/
+home/settings.local.json
+home/wifi.svg
+dist/
+home/icons/
+# your own photos stay on your machine; only these four, which are free to share, are in the repo
+/wallpapers/*
+!/wallpapers/sets.json
+!/wallpapers/dolomites-sunrise.jpg
+!/wallpapers/dunes-haze.jpg
+!/wallpapers/mars-mount-sharp.jpg
+!/wallpapers/night-aurora-from-orbit.jpg
+home/wallpapers/
+home/assets.json
+home/thumbs/

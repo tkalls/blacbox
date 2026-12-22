@@ -1,0 +1,1 @@
+{ "id": "com.blacbox.familyhome.service", "description": "Looks after Family Home on the TV", "services": [{ "name": "com.blacbox.familyhome.service", "description": "Caretaker" }] }

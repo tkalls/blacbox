@@ -1,0 +1,99 @@
+{
+  "clock": {
+    "hours": 12
+  },
+  "font": {
+    "display": "Inter",
+    "body": "Inter"
+  },
+  "look": {
+    "mode": "auto",
+    "lat": 51.48,
+    "lon": 0,
+    "minutes": 5,
+    "background": "pixel",
+    "pixel": 3
+  },
+  "sky": {
+    "grid": [
+      192,
+      108
+    ],
+    "fps": 6,
+    "seed": 19
+  },
+  "buttons": [
+    {
+      "title": "Netflix",
+      "appId": "netflix"
+    },
+    {
+      "title": "YouTube",
+      "appId": "youtube.leanback.v4"
+    },
+    {
+      "title": "Prime Video",
+      "appId": "amazon"
+    },
+    {
+      "title": "Apple TV",
+      "appId": "com.apple.appletv"
+    },
+    {
+      "title": "Spotify",
+      "appId": "spotify-beehive"
+    },
+    {
+      "title": "Browser",
+      "appId": "com.webos.app.browser"
+    },
+    {
+      "title": "HDMI 1",
+      "appId": "com.webos.app.hdmi1",
+      "text": "HDMI 1"
+    },
+    {
+      "title": "HDMI 2",
+      "appId": "com.webos.app.hdmi2",
+      "text": "HDMI 2"
+    }
+  ],
+  "koi": {
+    "idleMinutes": 3,
+    "layout": "school",
+    "count": 6,
+    "cell": 16,
+    "fps": 15,
+    "speed": 0.1,
+    "colour": false,
+    "clock": true
+  },
+  "wifi": {
+    "cardSeconds": 60
+  },
+  "controls": {
+    "apps": [
+      {
+        "title": "HDMI 1",
+        "appId": "com.webos.app.hdmi1"
+      },
+      {
+        "title": "HDMI 2",
+        "appId": "com.webos.app.hdmi2"
+      },
+      {
+        "title": "TV settings",
+        "appId": "com.palm.app.settings"
+      },
+      {
+        "title": "Quick settings",
+        "appId": "com.webos.app.quicksettings"
+      }
+    ],
+    "filmMode": "cinema",
+    "everydayMode": "normal"
+  },
+  "weather": {
+    "minutes": 15
+  }
+}
