@@ -18,15 +18,15 @@
     </header>
     <div id="front" aria-hidden="true" hidden></div>
     <div class="corner">
-      <div class="chip airplay" aria-label="AirPlay ready" title="AirPlay ready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M12 14l5 6H7z" fill="currentColor" stroke="none"/></svg></div>
-      <button id="wifi-chip" class="chip wifi-chip" aria-label="Show the Wi-Fi code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.3a9.5 9.5 0 0 1 13 0"/><path d="M8.7 15.6a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button>
+      <button id="airplay-chip" class="chip" aria-label="Show how to AirPlay to this TV" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M12 14l5 6H7z" fill="currentColor" stroke="none"/></svg></button>
+      <button id="wifi-chip" class="chip" aria-label="Show the Wi-Fi code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.3a9.5 9.5 0 0 1 13 0"/><path d="M8.7 15.6a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19" r="1.3" fill="currentColor" stroke="none"/></svg></button>
     </div>
     <nav id="row" class="row" aria-label="Apps"></nav>
     <section id="cc" class="cc" aria-label="Control centre" hidden inert></section>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
-  <section id="wifi" class="wifi-card" role="dialog" aria-label="Wi-Fi" hidden>
-    <div class="wifi-inner">
+  <section id="island" class="island" role="dialog" aria-label="Wi-Fi" hidden>
+    <div id="wifi-card" class="island-inner">
       <img id="wifi-qr" alt="QR code to join the Wi-Fi">
       <div class="wifi-text">
         <p id="wifi-scan-label" class="label">Scan to join</p>
@@ -35,6 +35,16 @@
         <p id="wifi-pass" class="pass"></p>
         <p class="hint">Press OK or Back to close</p>
       </div>
+    </div>
+    <div id="airplay-card" class="island-inner airplay-inner" hidden>
+      <p class="label">Show an iPhone, iPad or Mac on this TV</p>
+      <ol class="steps">
+        <li>Join the home Wi-Fi</li>
+        <li>Open Control Centre, then Screen Mirroring</li>
+        <li>Pick <strong id="airplay-name"></strong></li>
+      </ol>
+      <p class="hint">Not in the list? Try turning AirPlay off and on in the TV’s settings.</p>
+      <p class="hint">Press OK or Back to close</p>
     </div>
   </section>
   <div id="dark" aria-hidden="true" hidden></div>

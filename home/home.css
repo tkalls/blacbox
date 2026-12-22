@@ -121,18 +121,23 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); font-size: 30px; padding: 18px 32px; border-radius: 24px;
 }
 
-.wifi-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
-.wifi-inner {
+.island { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.island-inner {
   display: flex; gap: 64px; align-items: center; color: #fff; padding: 64px 72px; border-radius: 48px; transform-origin: 50% 50%;
   /* Solid glass, no backdrop blur: the island scales as it opens, and a blur behind a moving layer re-renders every frame on the TV. */
   background: linear-gradient(180deg, rgba(52, 46, 62, 0.97), rgba(30, 26, 38, 0.97)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 40px 120px rgba(0, 0, 0, 0.5);
 }
-.wifi-inner > * { will-change: opacity; }
+.island-inner > * { will-change: opacity; }
 #wifi-qr { width: 520px; height: 520px; border-radius: 32px; }
 .label { margin: 0; font-size: 28px; color: var(--ink-2); }
 .name { margin: 8px 0 40px; font-size: 56px; font-weight: 600; }
 .pass { margin: 8px 0 48px; font-size: 64px; font-weight: 600; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
 .hint { margin: 0; font-size: 24px; color: var(--ink-2); }
+
+.airplay-inner { flex-direction: column; align-items: flex-start; gap: 0; max-width: 1240px; }
+.steps { margin: 28px 0 44px; padding: 0 0 0 1.2em; font-size: 48px; font-weight: 600; line-height: 1.6; }
+.steps li::marker { color: var(--ink-2); }
+.airplay-inner .hint + .hint { margin-top: 12px; }
 
 .debug {
   position: absolute; right: 16px; top: 16px; padding: 6px 10px; border-radius: 8px;
@@ -149,7 +154,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 /* Tiles that show a name in words (the TV inputs): dark glass so the white words read on any photo. */
 .tile.word { background: rgba(20, 16, 28, 0.6); font-size: 34px; }
 
-/* Top right: a quiet AirPlay note and the Wi-Fi button, always in reach. */
+/* Top right: the AirPlay button, there only while the TV's AirPlay is on, and the Wi-Fi button. */
 .corner { position: absolute; top: 40px; right: 56px; display: flex; gap: 14px; align-items: center; }
 .chip {
   display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; outline: none;
@@ -160,8 +165,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 /* Fitts: the pointer target is wider than the 64 px drawing, so a wobbly gyro pointer still lands on it. */
 .chip { position: relative; }
 .chip::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; }
-.airplay { cursor: default; }
-.wifi-chip.focus { background: rgba(255, 255, 255, 0.94); color: #15121c; transform: scale(1.1); }
+.chip.focus { background: rgba(255, 255, 255, 0.94); color: #15121c; transform: scale(1.1); }
 
 /* The dark the koi swim in: a layer of its own, so it fades by opacity alone. */
 #dark { position: absolute; inset: 0; background: #000; pointer-events: none; }

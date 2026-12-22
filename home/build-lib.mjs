@@ -3,7 +3,7 @@ export const APP_FILES = ['index.html', 'home.css', 'app.js', 'sky-core.js', 'su
 
 // The caretaker that runs on the TV: its own files plus the parts of the Mac toolkit it shares.
 export const SERVICE_FILES = ['service.js', 'package.json', 'services.json'];
-export const SERVICE_SRC = ['caretaker.mjs', 'ws.mjs', 'tv.mjs', 'config.mjs', 'guard.mjs', 'power-lib.mjs', 'controls.mjs'];
+export const SERVICE_SRC = ['caretaker.mjs', 'ws.mjs', 'tv.mjs', 'config.mjs', 'guard.mjs', 'power-lib.mjs', 'controls.mjs', 'airplay.mjs'];
 
 // The 16:9 part of a photo: the top when it's taller (the sky matters), the middle when it's wider.
 // zoom (0-1) takes a smaller part of the height; anchor 'bottom' keeps the bottom, for subjects that sit low.

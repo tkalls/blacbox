@@ -174,7 +174,7 @@
     if (want === view) return;
     // Behind the koi nobody sees it, and loading one costs the fish a hitch, so only now and then.
     if (resting) { if (since > 30 * 60000) { view = want; showView(); } return; }
-    if (document.hidden || sinking || photos.busy || !Sets.mayChange(quiet, idleMs(), since) || area !== 'row' || !$('wifi').hidden) return;
+    if (document.hidden || sinking || photos.busy || !Sets.mayChange(quiet, idleMs(), since) || area !== 'row' || !$('island').hidden) return;
     view = want;
     showView(reduce ? 0 : FADE_MS);
   }
@@ -576,7 +576,7 @@
   }
   function rehearseCc() {
     if (resting || falling || sinking) return; // waking up asks for it again
-    if (photos.busy || area !== 'row' || !$('cc').hidden || !$('wifi').hidden || Date.now() - lastInput < 1200) return rehearseSoon();
+    if (photos.busy || area !== 'row' || !$('cc').hidden || !$('island').hidden || Date.now() - lastInput < 1200) return rehearseSoon();
     const cc = $('cc'), timing = { duration: 500 };
     cc.hidden = false;
     buildCc();
@@ -594,25 +594,44 @@
     rehearsal = null;
   }
 
-  // ---- Wi-Fi: a button in the corner that opens into an island in the middle ----
-  function focusCorner() {
+  // ---- The corner: Wi-Fi and AirPlay, buttons that open into an island in the middle ----
+  let chip = 'wifi'; // the corner button in use, and the card it opens
+  function focusCorner(which = 'wifi') {
     area = 'corner';
+    chip = which;
     setFocus(focus);
-    $('wifi-chip').classList.add('focus');
+    for (const c of ['wifi', 'airplay']) $(`${c}-chip`).classList.toggle('focus', c === chip);
   }
   function leaveCorner() {
     area = 'row';
-    $('wifi-chip').classList.remove('focus');
+    $(`${chip}-chip`).classList.remove('focus');
     setFocus(focus);
   }
-  $('wifi-chip').addEventListener('mouseenter', () => { if (area === 'row') focusCorner(); });
-  $('wifi-chip').addEventListener('click', () => { closeCc(); if (area !== 'corner') focusCorner(); openCard(); });
+  for (const c of ['wifi', 'airplay']) {
+    $(`${c}-chip`).addEventListener('mouseenter', () => { if (area !== 'cc' && $('island').hidden) focusCorner(c); });
+    $(`${c}-chip`).addEventListener('click', () => { closeCc(); focusCorner(c); openCard(); });
+  }
+
+  // The AirPlay button is there only while the TV's own AirPlay answers. A TV that has just started gets asked again soon.
+  let airplayTimer = 0;
+  async function checkAirplay() {
+    clearTimeout(airplayTimer);
+    airplayTimer = setTimeout(checkAirplay, 30000);
+    let r;
+    try { r = query.has('airplay') ? { on: query.get('airplay') !== 'off', name: query.get('airplay') } : await caretaker('airplay'); }
+    catch (e) { return note(`airplay: ${e.message}`); } // no answer is not an "off": keep what was known and ask again
+    $('airplay-name').textContent = r.name || 'this TV';
+    if (!r.on && area === 'corner' && chip === 'airplay') { closeCard(); leaveCorner(); toast('AirPlay is off on this TV'); }
+    $('airplay-chip').hidden = !r.on;
+    clearTimeout(airplayTimer);
+    airplayTimer = setTimeout(checkAirplay, r.on ? 300000 : 30000);
+  }
 
   // The island grows out of the chip (FLIP: measure both boxes, animate transform and opacity only) and shrinks back into it.
   const ISLAND_MS = 460, ISLAND_EASE = 'cubic-bezier(0.2, 0.9, 0.22, 1.04)';
   function chipToIsland() {
     const stage = $('stage').getBoundingClientRect(), k = stage.width / W;
-    const a = $('wifi-chip').getBoundingClientRect(), b = $('wifi').querySelector('.wifi-inner').getBoundingClientRect();
+    const a = $(`${chip}-chip`).getBoundingClientRect(), b = $(`${chip}-card`).getBoundingClientRect();
     const sx = a.width / b.width, sy = a.height / b.height;
     const dx = (a.left + a.width / 2 - (b.left + b.width / 2)) / k, dy = (a.top + a.height / 2 - (b.top + b.height / 2)) / k;
     return `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
@@ -620,7 +639,7 @@
   let islandAnim = [], islandOpen = false;
   function animateIsland(open) {
     islandAnim.forEach((x) => x.cancel());
-    const card = $('wifi'), inner = card.querySelector('.wifi-inner'), from = chipToIsland();
+    const card = $('island'), inner = $(`${chip}-card`), from = chipToIsland();
     const dir = open ? 'normal' : 'reverse', fill = 'both';
     islandAnim = [
       card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ISLAND_MS * 0.7, easing: 'ease', direction: dir, fill }),
@@ -631,6 +650,9 @@
   }
 
   function openCard() {
+    for (const c of ['wifi', 'airplay']) $(`${c}-card`).hidden = c !== chip;
+    $('island').setAttribute('aria-label', chip === 'wifi' ? 'Wi-Fi' : 'AirPlay');
+    if (chip === 'airplay') checkAirplay();
     const wifi = settings.wifi ?? {};
     const ready = Boolean(wifi.name && wifi.password);
     $('wifi-qr').hidden = !ready;
@@ -642,7 +664,7 @@
       $('wifi-qr').onerror = () => { $('wifi-qr').hidden = true; };
       $('wifi-qr').src = `wifi.svg?${Date.now()}`;
     }
-    $('wifi').hidden = false;
+    $('island').hidden = false;
     islandOpen = true;
     if (!reduce) animateIsland(true);
     clearTimeout(cardTimer);
@@ -651,11 +673,11 @@
 
   async function closeCard() {
     clearTimeout(cardTimer);
-    if ($('wifi').hidden || !islandOpen) return;
+    if ($('island').hidden || !islandOpen) return;
     islandOpen = false;
     if (!reduce) await animateIsland(false);
     if (islandOpen) return; // opened again while it was closing
-    $('wifi').hidden = true;
+    $('island').hidden = true;
     islandAnim.forEach((x) => x.cancel());
     islandAnim = [];
   }
@@ -694,7 +716,7 @@
   function warmKoi() {
     // Wait for a quiet spell well before the koi are due, and step aside whenever someone picks up the remote.
     const quietFor = Date.now() - lastInput, need = Math.min(45000, idleMs() / 3);
-    if (quietFor < need || area !== 'row' || !$('wifi').hidden) setTimeout(warmKoi, Math.max(1000, need - quietFor));
+    if (quietFor < need || area !== 'row' || !$('island').hidden) setTimeout(warmKoi, Math.max(1000, need - quietFor));
     else readyKoi();
   }
 
@@ -845,13 +867,15 @@
   document.addEventListener('keydown', (e) => {
     if (noteInput()) { e.preventDefault(); return; }
     const arrow = e.key.startsWith('Arrow');
-    if (!$('wifi').hidden) {
+    if (!$('island').hidden) {
       if (BACK_KEYS.has(e.keyCode) || e.key === 'Enter') { closeCard(); e.preventDefault(); }
       return;
     }
     if (area === 'corner') {
       e.preventDefault();
       if (e.key === 'Enter') return openCard();
+      if (e.key === 'ArrowLeft' && !$('airplay-chip').hidden) return focusCorner('airplay');
+      if (e.key === 'ArrowRight') return focusCorner('wifi');
       if (BACK_KEYS.has(e.keyCode) || e.key === 'ArrowDown') return leaveCorner();
       return;
     }
@@ -886,7 +910,7 @@
   }, { capture: true });
   document.addEventListener('click', (e) => {
     if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); return; }
-    if (e.target === $('wifi')) closeCard();
+    if (e.target === $('island')) closeCard();
     else if (!$('cc').hidden && !e.target.closest('#cc') && !e.target.closest('.more')) closeCc();
   }, { capture: true });
 
@@ -931,6 +955,7 @@
     holdScreenSaver();
     tellCaretaker(false); // this first word also starts the caretaker if it isn't running
     performance.mark('holdScreenSaver');
+    checkAirplay();
     warmKoi();
     rehearseSoon();
     setInterval(tick, 1000);
@@ -938,7 +963,7 @@
     setInterval(() => { if (speed || (!sinking && Date.now() - lastInput > 2000)) applyLook(); }, speed ? 500 : 30000);
     setInterval(updateWeather, (settings.weather?.minutes ?? 15) * 60000);
     setInterval(() => {
-      if (!resting && !falling && !sinking && $('wifi').hidden) quietRoom();
+      if (!resting && !falling && !sinking && $('island').hidden) quietRoom();
     }, 1000);
     requestAnimationFrame(frame);
     // The caretaker opens Family Home with { rest: 1 } when LG's screensaver starts: go straight to the koi.

@@ -9,6 +9,7 @@ import { connect } from './tv.mjs';
 import { checkScreenChange } from './guard.mjs';
 import { shouldOpenHome, shouldRedirectHome, shouldRestFromLgHome, koiTrigger, renewDue, ASLEEP } from './power-lib.mjs';
 import { pictureChange, picture, screenOff } from './controls.mjs';
+import { airplay } from './airplay.mjs';
 
 globalThis.WebSocket ??= SmallWebSocket;
 const HOME_APP = 'com.blacbox.familyhome', DEVMODE = 'com.palmdts.devmode', SAVER = 'com.webos.app.screensaver', LOG_MAX = 200000;
@@ -126,6 +127,7 @@ export function start({ dir, launch, open = connect, tickMs = 5000, stuckMs = 20
       if (change && !change.ok) throw new Error(change.reason);
       return { settings: await picture(await link(), change?.settings) };
     },
+    airplay: () => airplay(ownAddress()),
     screenOff: async () => { await screenOff(await link()); return {}; },
     resting: async ({ on }) => { restingSince = on ? restingSince ?? Date.now() : null; return {}; },
     renew: async () => { await renew(); return { renewed: state.renewed }; },

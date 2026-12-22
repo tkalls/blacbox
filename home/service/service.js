@@ -16,7 +16,7 @@ var caretaker = import('./src/caretaker.mjs').then(function (m) { return m.start
 // next opening of Family Home starts it again: the TV's scheduler accepts a wake-up call but never makes it (2026-12-22).
 service.activityManager.create('stay', function () {});
 
-['picture', 'screenOff', 'resting', 'renew', 'health'].forEach(function (name) {
+['picture', 'airplay', 'screenOff', 'resting', 'renew', 'health'].forEach(function (name) {
   service.register(name, function (message) {
     var args = Object.assign({}, message.payload);
     delete args.$activity;
